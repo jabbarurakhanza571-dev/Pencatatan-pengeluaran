@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catatan Pengeluaran Harian</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 25px 15px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    margin-bottom: 25px;
+}
+
+header h1 {
+    font-size: 27px;
+    color: #0f172a;
+}
+
+header p {
+    color: #64748b;
+    margin-top: 8px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.card p {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-size: 20px;
+    color: #0f766e;
+    overflow-wrap: anywhere;
+}
+
+.form-box, .history {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+h3 {
+    margin-bottom: 18px;
+}
+
+form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field.full {
+    grid-column: span 2;
+}
+
+label {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+input, select {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 14px;
+    width: 100%;
+    background: white;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 9px;
+    padding: 12px;
+    font-weight: bold;
+}
+
+.submit {
+    background: #0f766e;
+    color: white;
+    grid-column: span 2;
+}
+
+.submit:hover {
+    background: #115e59;
+}
+
+.history-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.history-top h3 {
+    margin: 0;
+}
+
+#filter {
+    width: auto;
+    max-width: 160px;
+}
+
+.transaction {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #e2e8f0;
+    gap: 12px;
+}
+
+.transaction:last-child {
+    border: none;
+}
+
+.transaction small {
+    color: #64748b;
+    display: block;
+    margin-top: 6px;
+}
+
+.amount {
+    color: #dc2626;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.delete {
+    color: white;
+    background: #ef4444;
+    padding: 7px 10px;
+    margin-left: 5px;
+    font-size: 12px;
+}
+
+.empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 30px 0;
+}
+
+@media(max-width: 600px) {
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    .field.full, .submit {
+        grid-column: span 1;
+    }
+
+    .transaction {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h1>💰 Catatan Keuangan</h1>
+    <p>Kelola pengeluaran harianmu dengan mudah.</p>
+</header>
+
+<div class="cards">
+    <div class="card">
+        <p>Pengeluaran Hari Ini</p>
+        <h2 id="todayTotal">Rp0</h2>
+    </div>
+
+    <div class="card">
+        <p>Pengeluaran Bulan Ini</p>
+        <h2 id="monthTotal">Rp0</h2>
+    </div>
+
+    <div class="card">
+        <p>Total Semua Pengeluaran</p>
+        <h2 id="allTotal">Rp0</h2>
+    </div>
+</div>
+
+<div class="form-box">
+    <h3>➕ Tambah Pengeluaran</h3>
+
+    <form id="expenseForm">
+        <div class="field">
+            <label>Nama Pengeluaran</label>
+            <input id="name" type="text"
+                placeholder="Contoh: Makan siang" required>
+        </div>
+
+        <div class="field">
+            <label>Nominal (Rp)</label>
+            <input id="amount" type="number"
+                min="1" placeholder="Contoh: 25000" required>
+        </div>
+
+        <div class="field">
+            <label>Kategori</label>
+            <select id="category">
+                <option>Makanan</option>
+                <option>Transportasi</option>
+                <option>Belanja</option>
+                <option>Tagihan</option>
+                <option>Hiburan</option>
+                <option>Kesehatan</option>
+                <option>Pendidikan</option>
+                <option>Lainnya</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Tanggal</label>
+            <input id="date" type="date" required>
+        </div>
+
+        <button class="submit" type="submit">
+            Simpan Pengeluaran
+        </button>
+    </form>
+</div>
+
+<div class="history">
+    <div class="history-top">
+        <h3>📋 Riwayat Pengeluaran</h3>
+        <input type="month" id="filter">
+    </div>
+
+    <div id="transactions"></div>
+</div>
+
+</div>
+
+<script>
+const form = document.getElementById("expenseForm");
+const dateInput = document.getElementById("date");
+const filter = document.getElementById("filter");
+
+let expenses = JSON.parse(
+    localStorage.getItem("myExpenses") || "[]"
+);
+
+const today = new Date();
+const todayString = [
+    today.getFullYear(),
+    String(today.getMonth()+1).padStart(2,"0"),
+    String(today.getDate()).padStart(2,"0")
+].join("-");
+
+dateInput.value = todayString;
+filter.value = todayString.slice(0,7);
+
+function rupiah(value) {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+    }).format(value);
+}
+
+function saveData() {
+    localStorage.setItem(
+        "myExpenses",
+        JSON.stringify(expenses)
+    );
+}
+
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+    const category = document.getElementById("category").value;
+    const date = dateInput.value;
+
+    if (!name || !date || !Number.isFinite(amount) || amount <= 0) {
+        alert("Masukkan data pengeluaran dengan benar!");
+        return;
+    }
+
+    expenses.push({
+        id: Date.now() + Math.random(),
+        name,
+        amount,
+        category,
+        date
+    });
+
+    saveData();
+    form.reset();
+    dateInput.value = todayString;
+    filter.value = todayString.slice(0,7);
+    render();
+});
+
+function deleteExpense(id) {
+    if (!confirm("Hapus pengeluaran ini?")) return;
+
+    expenses = expenses.filter(item => item.id !== id);
+    saveData();
+    render();
+}
+
+function render() {
+    const month = todayString.slice(0,7);
+
+    const todaySum = expenses
+        .filter(x => x.date === todayString)
+        .reduce((sum,x) => sum + x.amount, 0);
+
+    const monthSum = expenses
+        .filter(x => x.date.startsWith(month))
+        .reduce((sum,x) => sum + x.amount, 0);
+
+    const allSum = expenses.reduce(
+        (sum,x) => sum + x.amount, 0
+    );
+
+    document.getElementById("todayTotal").textContent =
+        rupiah(todaySum);
+
+    document.getElementById("monthTotal").textContent =
+        rupiah(monthSum);
+
+    document.getElementById("allTotal").textContent =
+        rupiah(allSum);
+
+    const selectedMonth = filter.value;
+
+    const filtered = expenses
+        .filter(x => !selectedMonth ||
+            x.date.startsWith(selectedMonth))
+        .sort((a,b) => b.date.localeCompare(a.date));
+
+    const container = document.getElementById("transactions");
+
+    if (filtered.length === 0) {
+        container.innerHTML =
+            '<div class="empty">Belum ada pengeluaran.</div>';
+        return;
+    }
+
+    container.innerHTML = filtered.map(x => `
+        <div class="transaction">
+            <div>
+                <strong>${escapeHTML(x.name)}</strong>
+                <small>
+                    ${escapeHTML(x.category)} • ${escapeHTML(x.date)}
+                </small>
+            </div>
+
+            <div>
+                <span class="amount">${rupiah(x.amount)}</span>
+                <button class="delete"
+                    onclick="deleteExpense(${x.id})">
+                    Hapus
+                </button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+filter.addEventListener("change", render);
+
+render();
+</script>
+
+</body>
+</html>
